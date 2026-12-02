@@ -24,6 +24,7 @@ struct attention_arsenalApp: App {
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 .environmentObject(notificationManager)
                 .environmentObject(gmailAuthManager)
+                .overlay { SplashOverlay() }
                 .onOpenURL { url in
                     // Handle OAuth callbacks
                     _ = GIDSignIn.sharedInstance.handle(url)

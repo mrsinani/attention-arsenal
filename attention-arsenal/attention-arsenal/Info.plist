@@ -2,12 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>This app needs full access to your calendar to display upcoming events and help you manage your tasks alongside your schedule.</string>
-	<key>NSSiriUsageDescription</key>
-	<string>Use Siri to quickly add reminders and manage your arsenals with voice commands.</string>
-	<key>GIDClientID</key>
-	<string>1005694338190-9lhhatgpdb9u53vdshdpplpdessfq470.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -17,5 +11,18 @@
 			</array>
 		</dict>
 	</array>
+	<key>GIDClientID</key>
+	<string>1005694338190-9lhhatgpdb9u53vdshdpplpdessfq470.apps.googleusercontent.com</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>This app needs full access to your calendar to display upcoming events and help you manage your tasks alongside your schedule.</string>
+	<key>NSSiriUsageDescription</key>
+	<string>Use Siri to quickly add reminders and manage your arsenals with voice commands.</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+	</dict>
 </dict>
 </plist>
