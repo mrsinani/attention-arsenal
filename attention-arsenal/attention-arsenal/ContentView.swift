@@ -30,6 +30,7 @@ struct ContentView: View {
     @State private var showingNotificationPermissionAlert = false
     @State private var showingSettings = false
     @State private var showingStats = false
+    @State private var showingProfile = false
     @State private var isEditMode = false
 
     /// Persisted so the list opens on whichever filter you last used.
@@ -109,6 +110,19 @@ struct ContentView: View {
                         .padding(.vertical, 9)
                         .modifier(ToolbarPill())
                     }
+                    // Prototype profile / connected accounts (debug builds only).
+                    ToolbarItem(placement: .topBarTrailing) {
+                        #if DEBUG
+                        Button {
+                            showingProfile = true
+                        } label: {
+                            Image(systemName: "person.crop.circle")
+                                .font(.title2)
+                                .foregroundColor(.primary)
+                        }
+                        .accessibilityLabel("Profile")
+                        #endif
+                    }
                 }
                 // ArsenalManager saves on this same viewContext, so @FetchRequest inserts the
                 // new row on its own — no manual refresh needed on dismiss.
@@ -118,6 +132,9 @@ struct ContentView: View {
                 }
                 .sheet(isPresented: $showingSettings) {
                     SettingsView()
+                }
+                .sheet(isPresented: $showingProfile) {
+                    ProfileView()
                 }
                 .sheet(isPresented: $showingStats) {
                     StatsView()
@@ -403,6 +420,27 @@ struct ArsenalListView: View {
         var outline = self.outline
         outline.move(rows[from], prev: prev, next: next)
 
+        // An open category drags only its header row, but its arsenals move with it. Changing
+        // all of those rows inside the drop callback gives UIKit a batch update that conflicts
+        // with the one-row move it just made ("attempt to move item … to both …" crash). So let
+        // the drop finish, then reorder the whole block on the next run-loop turn as a normal
+        // animated update. Collapsed categories and arsenals change only the dropped row, so
+        // they stay synchronous.
+        let movesOtherRows: Bool = {
+            guard case .header(let category) = rows[from] else { return false }
+            return rows.contains { if case .arsenal(_, category?) = $0 { return true } else { return false } }
+        }()
+        if movesOtherRows {
+            DispatchQueue.main.async {
+                withAnimation(.snappy) { applyOrder(outline) }
+            }
+        } else {
+            applyOrder(outline)
+        }
+    }
+
+    /// Writes an outline's order back as sort keys (arsenal createdDate, category keys) and saves.
+    private func applyOrder(_ outline: Outline) {
         let byID = arsenalsByID
         let base = Date().timeIntervalSinceReferenceDate
         var keys: [String: Double] = [:]

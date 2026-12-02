@@ -9,7 +9,9 @@ struct attention_arsenalApp: App {
     @StateObject private var notificationManager = NotificationManager.shared
     @StateObject private var gmailAuthManager = GmailAuthManager.shared
     @Environment(\.scenePhase) private var scenePhase
-    
+    /// Prototype welcome screen: shown until any button is tapped (debug builds only).
+    @AppStorage("hasSeenWelcomePrototype") private var hasSeenWelcome = false
+
     init() {
         // Set up notification delegate
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
@@ -24,14 +26,32 @@ struct attention_arsenalApp: App {
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 .environmentObject(notificationManager)
                 .environmentObject(gmailAuthManager)
+                .overlay {
+                    #if DEBUG
+                    // ponytail: prototype only, compiled out of release builds until accounts are real.
+                    if !hasSeenWelcome {
+                        WelcomeView {
+                            withAnimation(.easeInOut(duration: 0.3)) { hasSeenWelcome = true }
+                            // Ask for notifications only after the welcome screen, not on top of it.
+                            Task { await requestNotificationPermissionOnStartup() }
+                        }
+                        .transition(.opacity)
+                    }
+                    #endif
+                }
                 .overlay { SplashOverlay() }
                 .onOpenURL { url in
                     // Handle OAuth callbacks
                     _ = GIDSignIn.sharedInstance.handle(url)
                 }
                 .task {
-                    // Request notification permission on app startup
+                    // Request notification permission on app startup (after the welcome screen
+                    // in debug builds, where the prototype is shown).
+                    #if DEBUG
+                    if hasSeenWelcome { await requestNotificationPermissionOnStartup() }
+                    #else
                     await requestNotificationPermissionOnStartup()
+                    #endif
 
                     // Restore previous sign-ins if available
                     await gmailAuthManager.restorePreviousSignIn()

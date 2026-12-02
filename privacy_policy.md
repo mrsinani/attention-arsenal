@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last Updated: January 19, 2026**
+**Last Updated: December 1, 2026**
 
 This privacy policy applies to the Attention Arsenal app (hereby referred to as "Application") for mobile devices that was created by Danaid Sinani (hereby referred to as "Service Provider") as an Open Source service. This service is intended for use "AS IS".
 
@@ -20,19 +20,21 @@ This privacy policy applies to the Attention Arsenal app (hereby referred to as 
 
 - If you grant permission, the Application can read your calendar events
 - Calendar data is only used to display events within the app and suggest reminders
-- Calendar information is **not stored permanently** and is **not sent to external servers**
+- Calendar information is **not stored permanently** and is **not sent to our servers**
+- If you ask the app to suggest a reminder for an event, that event's title, date, and description are sent to OpenAI to generate the suggestion (see Third-Party Services)
 - You can revoke calendar access at any time in iOS Settings
 
-**Email Information (Gmail/Outlook):**
+**Email Information (Gmail):**
 
 - If you choose to connect your email account, the Application can read your recent emails
-- The Application uses Google Sign-In (for Gmail) or Microsoft Authentication (for Outlook) to securely access your emails
+- The Application uses Google Sign-In to securely access your Gmail, with read-only access
 - Email data accessed includes: sender name, subject line, date, read status, and a preview of the email body
 - Email content is displayed within the app so you can create reminders for emails that need follow-up
 - When you tap "Add" on an email, the email's subject, sender, and preview are sent to OpenAI to generate a reminder suggestion
 - Email data is **not stored permanently** on our servers
 - You can disconnect your email account at any time within the app
 - Revoking access removes the app's ability to read your emails
+- Attention Arsenal's use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements
 
 **Voice Commands (Siri):**
 
@@ -71,7 +73,8 @@ The Application uses OpenAI's API to provide intelligent features including:
 **OpenAI's Data Usage:**
 
 - Data sent to OpenAI is subject to [OpenAI's Privacy Policy](https://openai.com/privacy)
-- OpenAI may use data to improve their services
+- Data is sent through OpenAI's API, which by default does not use API data to train its models
+- Gmail data is never used to train or improve AI models
 - OpenAI retains data according to their retention policies
 - Your API requests are not associated with your personal identity
 
@@ -130,7 +133,6 @@ No, this Application does not collect, access, or track any location information
 - Apple processes Siri voice commands according to their privacy policy
 - Your calendar provider (Apple, Google, etc.) provides calendar data according to their privacy policy
 - Google processes Gmail authentication according to their privacy policy (if you connect Gmail)
-- Microsoft processes Outlook authentication according to their privacy policy (if you connect Outlook)
 
 ## Your Rights and Choices
 
@@ -138,7 +140,7 @@ No, this Application does not collect, access, or track any location information
 
 - Delete all your data by uninstalling the app
 - Revoke calendar permissions in iOS Settings → Privacy & Security → Calendars
-- Disconnect your Gmail or Outlook account within the app at any time
+- Disconnect your Gmail account within the app at any time
 - Disable Siri integration in iOS Settings → Siri & Search
 - Turn off notifications in iOS Settings → Notifications
 - Stop using AI features to prevent data being sent to OpenAI
@@ -222,7 +224,7 @@ By using the Application, you consent to:
 - Processing of your data as described in this policy
 - Data being sent to OpenAI when using AI-powered features
 - Apple processing Siri commands according to their policy
-- Google/Microsoft processing authentication when you connect Gmail/Outlook
+- Google processing authentication when you connect Gmail
 
 You can withdraw consent at any time by:
 
@@ -238,7 +240,6 @@ This Privacy Policy applies only to Attention Arsenal. When you use features tha
 - **OpenAI:** [OpenAI Privacy Policy](https://openai.com/privacy)
 - **Apple Siri:** [Apple Privacy Policy](https://www.apple.com/privacy/)
 - **Google (Gmail):** [Google Privacy Policy](https://policies.google.com/privacy)
-- **Microsoft (Outlook):** [Microsoft Privacy Statement](https://privacy.microsoft.com/en-us/privacystatement)
 - **Calendar Providers:** Check your calendar provider's privacy policy
 
 ## Contact Us
@@ -251,10 +252,10 @@ For questions about data sent to OpenAI, contact OpenAI at: privacy@openai.com
 
 ## Open Source
 
-This Application is open source. You can review the code to verify our privacy practices at: [GitHub Repository URL]
+This Application is open source. You can review the code to verify our privacy practices at: [github.com/mrsinani/attention-arsenal](https://github.com/mrsinani/attention-arsenal)
 
 ---
 
-_This privacy policy is effective as of January 19, 2026_
+_This privacy policy is effective as of December 1, 2026_
 
 _Generated with [App Privacy Policy Generator](https://app-privacy-policy-generator.nisrulz.com/) and customized for Attention Arsenal_
