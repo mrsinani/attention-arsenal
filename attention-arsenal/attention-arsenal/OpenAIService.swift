@@ -30,14 +30,12 @@ class OpenAIService {
     /// Send a chat completion request to OpenAI
     /// - Parameters:
     ///   - messages: Array of chat messages
-    ///   - model: The model to use (default: gpt-4o-mini for cost efficiency)
-    ///   - temperature: Sampling temperature (0-2)
+    ///   - model: The model to use (default: gpt-6-luna, OpenAI's small low-cost tier)
     ///   - maxTokens: Maximum tokens in response
     /// - Returns: The assistant's response text
     func sendChatCompletion(
         messages: [ChatMessage],
-        model: String = "gpt-4o-mini",
-        temperature: Double = 0.7,
+        model: String = "gpt-6-luna",
         maxTokens: Int = 500
     ) async throws -> String {
         
@@ -57,11 +55,15 @@ class OpenAIService {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
         // Create request body
+        // Luna is a reasoning model: it takes max_completion_tokens (not max_tokens), only the
+        // default temperature, and thinks at "medium" effort unless told otherwise. Effort
+        // "none" keeps replies fast enough for Siri's short budget and stops hidden reasoning
+        // tokens from eating the 500-token output cap.
         let requestBody = ChatCompletionRequest(
             model: model,
             messages: messages,
-            temperature: temperature,
-            max_tokens: maxTokens
+            max_completion_tokens: maxTokens,
+            reasoning_effort: "none"
         )
         
         request.httpBody = try JSONEncoder().encode(requestBody)
@@ -111,8 +113,8 @@ struct ChatMessage: Codable {
 struct ChatCompletionRequest: Codable {
     let model: String
     let messages: [ChatMessage]
-    let temperature: Double
-    let max_tokens: Int
+    let max_completion_tokens: Int
+    let reasoning_effort: String
 }
 
 struct ChatCompletionResponse: Codable {
