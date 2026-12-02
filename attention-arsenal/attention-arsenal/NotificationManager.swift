@@ -100,6 +100,7 @@ class NotificationManager: ObservableObject {
 
     /// Refill pre-scheduled notification batches when the app becomes active.
     func topUpBatchedNotificationsIfNeeded() {
+        removeOrphanedNotifications()
         let context = PersistenceController.shared.container.viewContext
         var activeArsenals: [(Arsenal, IntervalConfiguration)] = []
 
@@ -206,9 +207,45 @@ class NotificationManager: ObservableObject {
     /// Matches only this arsenal's own notification identifiers, anchored on the `_` index
     /// separator. Core Data object IDs are raw incrementing digits (p5, p50, p500, ...), so a
     /// bare `hasPrefix(baseId)` would also match p50/p500's notifications when acting on p5.
+    /// Also matches the bare `baseId`: versions before the batching rework scheduled exactly
+    /// one request per arsenal with no `_<index>` suffix. Without this, those (often repeating
+    /// daily) requests could never be cancelled and kept firing after delete/complete.
     /// Internal (not private) so tests can verify the fix directly against string literals.
     func belongsToArsenal(_ identifier: String, baseId: String) -> Bool {
-        identifier.hasPrefix(baseId + "_")
+        identifier == baseId || identifier.hasPrefix(baseId + "_")
+    }
+
+    /// Pending identifiers that no active arsenal owns. Every request this app schedules is
+    /// named `arsenal_…`, so anything with that prefix and no live owner is an orphan: its
+    /// arsenal was deleted or completed while the request used a name the cancel couldn't match.
+    static func orphanedIdentifiers(pending: [String], activeBaseIds: [String]) -> [String] {
+        pending.filter { id in
+            id.hasPrefix("arsenal_") && !activeBaseIds.contains { id == $0 || id.hasPrefix($0 + "_") }
+        }
+    }
+
+    /// Sweeps orphaned requests (see `orphanedIdentifiers`). Runs on every top-up: launch,
+    /// foreground, and notification delivery. The active set is read on the main queue inside
+    /// the callback, so an arsenal saved meanwhile is counted before anything is removed.
+    func removeOrphanedNotifications() {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { requests in
+            DispatchQueue.main.async {
+                let context = PersistenceController.shared.container.viewContext
+                let fetch: NSFetchRequest<Arsenal> = Arsenal.fetchRequest()
+                fetch.predicate = NSPredicate(format: "isCompleted == NO AND intervalType != 0")
+                guard let active = try? context.fetch(fetch) else { return }
+                let orphans = Self.orphanedIdentifiers(
+                    pending: requests.map(\.identifier),
+                    activeBaseIds: active.map { self.baseIdentifier(for: $0) }
+                )
+                guard !orphans.isEmpty else { return }
+                center.removePendingNotificationRequests(withIdentifiers: orphans)
+                #if DEBUG
+                print("🧹 Removed \(orphans.count) orphaned notification(s)")
+                #endif
+            }
+        }
     }
 
     private func nextNotificationIndex(from pending: [UNNotificationRequest], baseId: String) -> Int {

@@ -265,4 +265,28 @@ struct NotificationManagerTests {
         #expect(!daily.usesBatchedScheduling(deferredStart: nil, quietHours: true))
     }
 
+
+    // MARK: - Old-format notifications that kept firing after delete/complete
+
+    @Test("pre-batching identifiers (no _index suffix) still belong to their arsenal")
+    func legacyIdentifierMatches() {
+        let manager = NotificationManager.shared
+        let baseId5 = "arsenal_x-coredata://STORE-UUID/Arsenal/p5"
+        #expect(manager.belongsToArsenal(baseId5, baseId: baseId5))
+        #expect(!manager.belongsToArsenal("arsenal_x-coredata://STORE-UUID/Arsenal/p50", baseId: baseId5))
+    }
+
+    @Test("orphan sweep removes requests with no active owner and keeps the rest")
+    func orphanSweep() {
+        let live = "arsenal_x-coredata://S/Arsenal/p5"
+        let pending = [
+            "\(live)_0", "\(live)_1",                     // active arsenal: keep
+            "arsenal_x-coredata://S/Arsenal/p9",           // deleted, old format: remove
+            "arsenal_x-coredata://S/Arsenal/p50_0",        // deleted, new format: remove
+            "some_other_request",                          // not ours: keep
+        ]
+        #expect(NotificationManager.orphanedIdentifiers(pending: pending, activeBaseIds: [live])
+                == ["arsenal_x-coredata://S/Arsenal/p9", "arsenal_x-coredata://S/Arsenal/p50_0"])
+    }
+
 }
