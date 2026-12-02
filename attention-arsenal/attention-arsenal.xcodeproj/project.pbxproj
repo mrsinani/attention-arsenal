@@ -289,7 +289,7 @@
 		B14E77182E3590A50052BB04 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				BuildIndependentTargetsInParallel = 1;
+				BuildIndependentTargetsInParallel = NO;
 				LastSwiftUpdateCheck = 1630;
 				LastUpgradeCheck = 2660;
 				TargetAttributes = {
